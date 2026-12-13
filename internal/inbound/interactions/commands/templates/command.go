@@ -23,6 +23,7 @@ import (
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/responder"
 	templateService "github.com/rickferrdev/elysia-botbot/internal/core/services/templates"
 	"github.com/rickferrdev/elysia-botbot/internal/inbound/interactions/resembeds"
+	"github.com/rickferrdev/elysia-botbot/internal/inbound/texts"
 	"github.com/rickferrdev/elysia-botbot/internal/infra/discordclient"
 	"go.uber.org/fx"
 )
@@ -54,8 +55,8 @@ func New(args FxArgs) *Command {
 	}
 
 	args.DiscordClient.Router.Command(
-		"templates",
-		"Crie, consulte, publique e atualize seus templates.",
+		texts.CommandTemplatesName,
+		texts.CommandTemplatesDescription,
 		command.execute,
 	).
 		Use(
@@ -110,38 +111,38 @@ func (cmd *Command) TemplatesSetup(ctx *bot.InteractionContext) {
 	menuID := uuid.NewString()
 	interaction, err := cmd.flow.AwaitStringSelect(ctx, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Criar").
+			SetLabel(texts.CommandTemplatesSelectCreateLabel).
 			SetValue("create").
-			SetDescription("Criar um novo registro de incorporação").
+			SetDescription(texts.CommandTemplatesSelectCreateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Obter").
+			SetLabel(texts.CommandTemplatesSelectObtainLabel).
 			SetValue("obtain").
-			SetDescription("Consultar uma incorporação existente").
+			SetDescription(texts.CommandTemplatesSelectObtainDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Obter todas").
+			SetLabel(texts.CommandTemplatesSelectObtainAllLabel).
 			SetValue("obtain-all").
-			SetDescription("Consultar todas as incorporação existentes").
+			SetDescription(texts.CommandTemplatesSelectObtainAllDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Publicar").
+			SetLabel(texts.CommandTemplatesSelectPublishLabel).
 			SetValue("publish").
-			SetDescription("Enviar uma incorporação para um canal").
+			SetDescription(texts.CommandTemplatesSelectPublishDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Atualizar").
+			SetLabel(texts.CommandTemplatesSelectUpdateLabel).
 			SetValue("update").
-			SetDescription("Atualizar uma incorporação existente").
+			SetDescription(texts.CommandTemplatesSelectUpdateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Deletar").
+			SetLabel(texts.CommandTemplatesSelectDeleteLabel).
 			SetValue("delete").
-			SetDescription("Remover uma incorporação existente").
+			SetDescription(texts.CommandTemplatesSelectDeleteDescription).
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(menuID).
-		SetPlaceholder("Selecione uma opção.").
+		SetPlaceholder(texts.CommandTemplatesSelectPlaceholder).
 		SetMaxValues(1).
 		SetMinValues(1).
 		Build(),
@@ -182,7 +183,7 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 	}
 
 	avatar := ctx.Bot.User().DisplayAvatarURL(users.AvatarURLOptions{})
-	content := "Envie um anexo (ex.: `.json`) ou cole a estrutura JSON da incorporação nesta conversa."
+	content := texts.CommandTemplatesCreatePrompt
 	userID, channelID := ctx.User().ID, ctx.ChannelID()
 	if _, err := ctx.EditReplyComplex(rest.EditMessageParams{
 		Content:    &content,
@@ -210,7 +211,7 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 
 	switch {
 	case len(message.Attachments) > 0:
-		source = "Anexo"
+		source = texts.CommandTemplatesSourceAttachment
 		data, err = cmd.templates.HandlerAttachments(ctx.Context(), 0, message.GuildID.String(), ctx.User().ID.String(), message.Attachments[0])
 		if err != nil {
 			if errors.Is(err, templateService.ErrInvalidTemplateInput) || errors.Is(err, templateService.ErrTemplateAttachmentTooLarge) {
@@ -226,7 +227,7 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 		}
 
 	case len(message.Content) > 0:
-		source = "Texto (JSON)"
+		source = texts.CommandTemplatesSourceText
 		data, err = cmd.templates.HandlerMessageContent(ctx.Context(), 0, message.GuildID.String(), ctx.User().ID.String(), message.Content)
 		if err != nil {
 			if errors.Is(err, templateService.ErrInvalidTemplateInput) {
@@ -255,13 +256,13 @@ func (cmd *Command) Obtain(ctx *bot.InteractionContext) {
 	avatar := ctx.Bot.User().DisplayAvatarURL(users.AvatarURLOptions{})
 	interaction, err := cmd.flow.AwaitSimpleTextModal(ctx, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetLabel("Identificador").
-		SetPlaceholder("Qual o ID da incorporação? e.g. 1").
+		SetLabel(texts.CommandTemplatesInputIDLabel).
+		SetPlaceholder(texts.CommandTemplatesInputIDPlaceholder).
 		SetMinLength(1).
 		SetRequired(true).
 		SetStyle(components.TextInputStyleShort).
 		Build(),
-		components.NewModalBuilder().SetTitle("Consultar incorporação").SetCustomID(menuID).Build(),
+		components.NewModalBuilder().SetTitle(texts.CommandTemplatesModalObtainTitle).SetCustomID(menuID).Build(),
 	)
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -329,13 +330,13 @@ func (cmd *Command) Publish(ctx *bot.InteractionContext) {
 	avatar := ctx.Bot.User().DisplayAvatarURL(users.AvatarURLOptions{})
 	interaction, err := cmd.flow.AwaitSimpleTextModal(ctx, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetLabel("Identificador").
-		SetPlaceholder("Qual o ID da incorporação? e.g. 1").
+		SetLabel(texts.CommandTemplatesInputIDLabel).
+		SetPlaceholder(texts.CommandTemplatesInputIDPlaceholder).
 		SetMinLength(1).
 		SetRequired(true).
 		SetStyle(components.TextInputStyleShort).
 		Build(),
-		components.NewModalBuilder().SetTitle("Publicar incorporação").SetCustomID(menuID).Build(),
+		components.NewModalBuilder().SetTitle(texts.CommandTemplatesModalPublishTitle).SetCustomID(menuID).Build(),
 	)
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -361,7 +362,7 @@ func (cmd *Command) Publish(ctx *bot.InteractionContext) {
 			SetCustomID(channelMenuID).
 			SetMaxValues(1).
 			SetMinValues(1).
-			SetPlaceholder("Selecione o canal para publicar.").
+			SetPlaceholder(texts.CommandTemplatesChannelPlaceholder).
 			SetChannelTypes(components.ChannelType(channels.ChannelTypeGuildText)).Build())
 	if err != nil {
 		cmd.responder.Sender(interaction, responder.WithInternal, err)
@@ -413,13 +414,13 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 	avatar := ctx.Bot.User().DisplayAvatarURL(users.AvatarURLOptions{})
 	interaction, err := cmd.flow.AwaitSimpleTextModal(ctx, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetLabel("Identificador").
-		SetPlaceholder("Qual o ID da incorporação? e.g. 1").
+		SetLabel(texts.CommandTemplatesInputIDLabel).
+		SetPlaceholder(texts.CommandTemplatesInputIDPlaceholder).
 		SetMinLength(1).
 		SetRequired(true).
 		SetStyle(components.TextInputStyleShort).
 		Build(),
-		components.NewModalBuilder().SetTitle("Atualizar incorporação").SetCustomID(menuID).Build(),
+		components.NewModalBuilder().SetTitle(texts.CommandTemplatesModalUpdateTitle).SetCustomID(menuID).Build(),
 	)
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -439,7 +440,7 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 		return
 	}
 
-	content := "Envie o arquivo `.json` ou cole a nova estrutura JSON da incorporação nesta conversa."
+	content := texts.CommandTemplatesUpdatePrompt
 	if _, err := interaction.EditReplyComplex(rest.EditMessageParams{
 		Content:    &content,
 		Components: &[]components.Component{},
@@ -466,7 +467,7 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 
 	switch {
 	case len(message.Attachments) > 0:
-		source = "Anexo (.json)"
+		source = texts.CommandTemplatesSourceJSONAttachment
 		data, err = cmd.templates.HandlerAttachments(ctx.Context(), id, message.GuildID.String(), ctx.User().ID.String(), message.Attachments[0])
 		if err != nil {
 			if errors.Is(err, templateService.ErrInvalidTemplateInput) || errors.Is(err, templateService.ErrTemplateAttachmentTooLarge) {
@@ -486,7 +487,7 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 		}
 
 	case len(message.Content) > 0:
-		source = "Texto (JSON)"
+		source = texts.CommandTemplatesSourceText
 		data, err = cmd.templates.HandlerMessageContent(ctx.Context(), id, message.GuildID.String(), ctx.User().ID.String(), message.Content)
 		if err != nil {
 			if errors.Is(err, templateService.ErrInvalidTemplateInput) {
@@ -520,13 +521,13 @@ func (cmd *Command) Delete(ctx *bot.InteractionContext) {
 	avatar := ctx.Bot.User().DisplayAvatarURL(users.AvatarURLOptions{})
 	interaction, err := cmd.flow.AwaitSimpleTextModal(ctx, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetLabel("Identificador").
-		SetPlaceholder("Qual o ID da incorporação? e.g. 1").
+		SetLabel(texts.CommandTemplatesInputIDLabel).
+		SetPlaceholder(texts.CommandTemplatesInputIDPlaceholder).
 		SetMinLength(1).
 		SetRequired(true).
 		SetStyle(components.TextInputStyleShort).
 		Build(),
-		components.NewModalBuilder().SetTitle("Deletar incorporação").SetCustomID(menuID).Build(),
+		components.NewModalBuilder().SetTitle(texts.CommandTemplatesModalDeleteTitle).SetCustomID(menuID).Build(),
 	)
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)

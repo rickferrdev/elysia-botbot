@@ -14,6 +14,7 @@ import (
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/interactionflow"
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/responder"
 	"github.com/rickferrdev/elysia-botbot/internal/inbound/interactions/resembeds"
+	"github.com/rickferrdev/elysia-botbot/internal/inbound/texts"
 	"github.com/rickferrdev/elysia-botbot/internal/infra/discordclient"
 	"go.uber.org/fx"
 )
@@ -45,8 +46,8 @@ func New(args FxArgs) *Command {
 	}
 
 	args.DiscordClient.Router.Command(
-		"autoreactions",
-		"Configurações úteis relacionadas a autorreações.",
+		texts.CommandAutoReactionsName,
+		texts.CommandAutoReactionsDescription,
 		server.execute,
 	).
 		Use(
@@ -79,35 +80,35 @@ func (cmd *Command) AutoReactionsSetup(ctx *bot.InteractionContext) {
 	menuID := uuid.NewString()
 	interaction, err := cmd.flow.AwaitStringSelect(ctx, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Criar").
+			SetLabel(texts.CommandAutoReactionsSelectCreateLabel).
 			SetValue("create").
-			SetDescription("Criar um novo registro de autorreação").
+			SetDescription(texts.CommandAutoReactionsSelectCreateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Obter").
+			SetLabel(texts.CommandAutoReactionsSelectObtainLabel).
 			SetValue("obtain").
-			SetDescription("Consultar autorreações e seus anexos").
+			SetDescription(texts.CommandAutoReactionsSelectObtainDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Obter tudo").
+			SetLabel(texts.CommandAutoReactionsSelectObtainAllLabel).
 			SetValue("obtain-all").
-			SetDescription("Obtém todas as autorreações existentes").
+			SetDescription(texts.CommandAutoReactionsSelectObtainAllDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Atualizar").
+			SetLabel(texts.CommandAutoReactionsSelectUpdateLabel).
 			SetValue("update").
-			SetDescription("Atualizar uma autorreação existente").
+			SetDescription(texts.CommandAutoReactionsSelectUpdateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Deletar").
+			SetLabel(texts.CommandAutoReactionsSelectDeleteLabel).
 			SetValue("delete").
-			SetDescription("Remover uma autorreação existente").
+			SetDescription(texts.CommandAutoReactionsSelectDeleteDescription).
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(menuID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione uma opção.").
+		SetPlaceholder(texts.CommandAutoReactionsSelectPlaceholder).
 		Build(),
 	)
 	if err != nil {
@@ -148,7 +149,7 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 		SetMaxValues(1).
 		SetMinValues(1).
 		SetChannelTypes(components.ChannelType(channels.ChannelTypeGuildText)).
-		SetPlaceholder("Selecione um canal para monitorar.").
+		SetPlaceholder(texts.CommandAutoReactionsCreateChannelPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -160,12 +161,12 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 	menuID, inputID := uuid.NewString(), uuid.NewString()
 	interaction, err = cmd.flow.AwaitSimpleTextModal(interaction, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetPlaceholder("Qual emoji usar? Ex.: 🐶").
+		SetPlaceholder(texts.CommandAutoReactionsEmojiPlaceholder).
 		SetStyle(components.TextInputStyleShort).
 		SetRequired(true).
-		SetLabel("Emoji").
+		SetLabel(texts.CommandAutoReactionsEmojiLabel).
 		Build(), components.NewModalBuilder().
-		SetTitle("Configurações").
+		SetTitle(texts.CommandAutoReactionsModalTitle).
 		SetCustomID(menuID).
 		Build())
 	if err != nil {
@@ -183,20 +184,20 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 	stringSelectMenuID := uuid.NewString()
 	interaction, err = cmd.flow.AwaitStringSelect(interaction, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Mensagem").
+			SetLabel(texts.CommandAutoReactionsMessageLabel).
 			SetValue(string(domain.AutoReactionTypeMessage)).
-			SetDescription("Monitorar as mensagens recebidas no canal.").
+			SetDescription(texts.CommandAutoReactionsMessageDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Anexos").
+			SetLabel(texts.CommandAutoReactionsAttachmentsLabel).
 			SetValue(string(domain.AutoReactionTypeAttachment)).
-			SetDescription("Monitorar os anexos recebidos no canal.").
+			SetDescription(texts.CommandAutoReactionsAttachmentsDescription).
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(stringSelectMenuID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o que deve ser monitorado.").
+		SetPlaceholder(texts.CommandAutoReactionsSelectTypePlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -243,7 +244,7 @@ func (cmd *Command) Obtain(ctx *bot.InteractionContext) {
 	menuID := uuid.NewString()
 	interaction, err := cmd.flow.AwaitChannelSelect(ctx, components.NewChannelSelectMenuBuilder().
 		SetCustomID(menuID).
-		SetPlaceholder("Selecione o canal monitorado.").
+		SetPlaceholder(texts.CommandAutoReactionsChannelPlaceholder).
 		SetMaxValues(1).
 		SetMinValues(1).
 		SetChannelTypes(components.ChannelType(channels.ChannelTypeGuildText)).
@@ -310,7 +311,7 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 		SetCustomID(channelSelectID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o canal monitorado.").
+		SetPlaceholder(texts.CommandAutoReactionsChannelPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -322,12 +323,12 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 	menuID, inputID := uuid.NewString(), uuid.NewString()
 	interaction, err = cmd.flow.AwaitSimpleTextModal(interaction, components.NewTextInputBuilder().
 		SetCustomID(inputID).
-		SetPlaceholder("Qual emoji usar? Ex.: 🐶").
+		SetPlaceholder(texts.CommandAutoReactionsEmojiPlaceholder).
 		SetStyle(components.TextInputStyleShort).
 		SetRequired(true).
-		SetLabel("Emoji").
+		SetLabel(texts.CommandAutoReactionsEmojiLabel).
 		Build(), components.NewModalBuilder().
-		SetTitle("Configurações").
+		SetTitle(texts.CommandAutoReactionsModalTitle).
 		SetCustomID(menuID).
 		Build())
 	if err != nil {
@@ -345,20 +346,20 @@ func (cmd *Command) Update(ctx *bot.InteractionContext) {
 	stringSelectMenuID := uuid.NewString()
 	interaction, err = cmd.flow.AwaitStringSelect(interaction, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Mensagem").
+			SetLabel(texts.CommandAutoReactionsMessageLabel).
 			SetValue(string(domain.AutoReactionTypeMessage)).
-			SetDescription("Monitorar as mensagens recebidas no canal.").
+			SetDescription(texts.CommandAutoReactionsMessageDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Anexos").
+			SetLabel(texts.CommandAutoReactionsAttachmentsLabel).
 			SetValue(string(domain.AutoReactionTypeAttachment)).
-			SetDescription("Monitorar os anexos recebidos no canal.").
+			SetDescription(texts.CommandAutoReactionsAttachmentsDescription).
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(stringSelectMenuID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o que deve ser monitorado.").
+		SetPlaceholder(texts.CommandAutoReactionsSelectTypePlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -407,7 +408,7 @@ func (cmd *Command) Delete(ctx *bot.InteractionContext) {
 		SetCustomID(channelSelectID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o canal monitorado.").
+		SetPlaceholder(texts.CommandAutoReactionsChannelPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
