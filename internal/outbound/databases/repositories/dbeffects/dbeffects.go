@@ -58,12 +58,12 @@ func (schema *SchemaEffect) NewDomainEffect() *domain.Effect {
 //go:generate go run go.uber.org/mock/mockgen -source=dbeffects.go -destination=mocks/mock_effects.go -package=mock_effects
 type (
 	Database struct {
-		sqlite *sqliteclient.SqliteClient
+		sqlite *sqliteclient.SQLiteClient
 	}
 
 	FxArgs struct {
 		fx.In
-		SqliteClient *sqliteclient.SqliteClient
+		SQLiteClient *sqliteclient.SQLiteClient
 	}
 
 	Interface interface {
@@ -77,7 +77,7 @@ type (
 
 func New(args FxArgs) (*Database, error) {
 	database := Database{
-		sqlite: args.SqliteClient,
+		sqlite: args.SQLiteClient,
 	}
 
 	models := []any{
@@ -85,7 +85,7 @@ func New(args FxArgs) (*Database, error) {
 	}
 
 	for _, model := range models {
-		_, err := args.SqliteClient.DB.NewCreateTable().
+		_, err := args.SQLiteClient.DB.NewCreateTable().
 			Model(model).
 			IfNotExists().
 			Exec(context.Background())

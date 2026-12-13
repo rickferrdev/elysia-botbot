@@ -17,7 +17,7 @@ import (
 
 var Provide = fx.Provide(New)
 
-type SqliteClient struct {
+type SQLiteClient struct {
 	DB *bun.DB
 }
 
@@ -28,7 +28,7 @@ type FxArgs struct {
 	Env       *env.Env
 }
 
-func New(args FxArgs) (*SqliteClient, error) {
+func New(args FxArgs) (*SQLiteClient, error) {
 	var connection *sql.DB
 	dataSource := fmt.Sprintf("file:%v?cache=shared&mode=rwc", args.Env.SqliteDB)
 	connection, err := sql.Open(sqliteshim.ShimName, dataSource)
@@ -64,6 +64,6 @@ func New(args FxArgs) (*SqliteClient, error) {
 		},
 	})
 
-	client := &SqliteClient{database}
+	client := &SQLiteClient{database}
 	return client, nil
 }

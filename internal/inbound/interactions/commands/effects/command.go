@@ -16,6 +16,7 @@ import (
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/interactionflow"
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/responder"
 	"github.com/rickferrdev/elysia-botbot/internal/inbound/interactions/resembeds"
+	"github.com/rickferrdev/elysia-botbot/internal/inbound/texts"
 	"github.com/rickferrdev/elysia-botbot/internal/infra/discordclient"
 	"go.uber.org/fx"
 )
@@ -49,8 +50,8 @@ func New(args FxArgs) *Command {
 	}
 
 	cmd.client.Router.Command(
-		"effects",
-		"Gerencie os efeitos ativos no servidor.",
+		texts.CommandEffectsName,
+		texts.CommandEffectsDescription,
 		cmd.execute,
 	).Use(bot.RequirePermissions(permissions.Build(permissions.Administrator)))
 
@@ -66,30 +67,30 @@ func (cmd *Command) execute(ctx *bot.InteractionContext) {
 	menuID := uuid.NewString()
 	interaction, err := cmd.flow.AwaitStringSelect(ctx, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Criar").
+			SetLabel(texts.CommandEffectsSelectCreateLabel).
 			SetValue("create").
-			SetDescription("Aplicar um efeito a um membro").
+			SetDescription(texts.CommandEffectsSelectCreateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Listar").
+			SetLabel(texts.CommandEffectsSelectListLabel).
 			SetValue("list").
-			SetDescription("Listar os efeitos ativos no servidor").
+			SetDescription(texts.CommandEffectsSelectListDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Atualizar").
+			SetLabel(texts.CommandEffectsSelectUpdateLabel).
 			SetValue("update").
-			SetDescription("Alterar o efeito de um membro").
+			SetDescription(texts.CommandEffectsSelectUpdateDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Deletar").
+			SetLabel(texts.CommandEffectsSelectDeleteLabel).
 			SetValue("delete").
-			SetDescription("Remover o efeito de um membro").
+			SetDescription(texts.CommandEffectsSelectDeleteDescription).
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(menuID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione uma opção.").
+		SetPlaceholder(texts.CommandEffectsSelectPlaceholder).
 		Build(),
 	)
 	if err != nil {
@@ -127,7 +128,7 @@ func (cmd *Command) CreateOne(ctx *bot.InteractionContext) {
 		SetCustomID(userSelectID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o membro que receberá o efeito.").
+		SetPlaceholder(texts.CommandEffectsCreateUserPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -221,7 +222,7 @@ func (cmd *Command) UpdateOne(ctx *bot.InteractionContext) {
 		SetCustomID(userSelectID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o membro cujo efeito será atualizado.").
+		SetPlaceholder(texts.CommandEffectsUpdateUserPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -288,7 +289,7 @@ func (cmd *Command) DeleteOne(ctx *bot.InteractionContext) {
 		SetCustomID(userSelectID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o membro cujo efeito será removido.").
+		SetPlaceholder(texts.CommandEffectsDeleteUserPlaceholder).
 		Build())
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)
@@ -326,20 +327,20 @@ func (cmd *Command) selectEffect(ctx *bot.InteractionContext) (*bot.InteractionC
 	menuID := uuid.NewString()
 	interaction, err := cmd.flow.AwaitStringSelect(ctx, []components.SelectOption{
 		components.NewSelectOptionBuilder().
-			SetLabel("Kwaii").
+			SetLabel(texts.CommandEffectsKwaiiLabel).
 			SetValue(string(domain.EffectTypeKwaii)).
-			SetDescription("Transforma as mensagens do membro em falas kawaii.").
+			SetDescription(texts.CommandEffectsKwaiiDescription).
 			Build(),
 		components.NewSelectOptionBuilder().
-			SetLabel("Christmas").
-			SetDescription("Transforma as mensagens dos membros em falas natalinas.").
+			SetLabel(texts.CommandEffectsChristmasLabel).
+			SetDescription(texts.CommandEffectsChristmasDescription).
 			SetValue("christmas").
 			Build(),
 	}, components.NewStringSelectMenuBuilder().
 		SetCustomID(menuID).
 		SetMaxValues(1).
 		SetMinValues(1).
-		SetPlaceholder("Selecione o efeito.").
+		SetPlaceholder(texts.CommandEffectsSelectEffectPlaceholder).
 		Build())
 	if err != nil {
 		return nil, "", err

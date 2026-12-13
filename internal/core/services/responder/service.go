@@ -82,8 +82,8 @@ var embeds = map[ResponderCode]messages.Embed{
 		Color:       int(ColorError),
 	},
 	CodeUnauthorized: {
-		Title:       "୨୧ Precisamos confirmar sua identidade",
-		Description: "꒰ Faça sua autenticação antes de continuar. ♡ ꒱",
+		Title:       "୨୧ Por enquanto não!",
+		Description: "꒰ Sem autorização para essa operação!. ♡ ꒱",
 		Color:       int(ColorError),
 	},
 	CodeForbidden: {
