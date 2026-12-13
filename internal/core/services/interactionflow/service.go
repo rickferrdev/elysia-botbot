@@ -63,7 +63,7 @@ func (service *Service) AwaitSimpleTextModal(interaction *bot.InteractionContext
 		return nil, err
 	}
 
-	timeout, cancel := context.WithTimeout(interaction.Context(), 2*time.Minute)
+	timeout, cancel := context.WithTimeout(interaction.Context(), 15*time.Minute)
 	defer cancel()
 
 	submission, err := interaction.Bot.AwaitInteraction(timeout, func(ic *bot.InteractionContext) bool {
