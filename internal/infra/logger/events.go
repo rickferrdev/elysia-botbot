@@ -31,6 +31,17 @@ const (
 	EffectEventFailedSendWebhook     = "failed to send transformed message via Discord webhook"
 	EffectEventFailedDeleteMessage   = "failed to delete original message"
 
+	LetterEventFailedParseCustomID  = "failed to parse letter custom ID"
+	LetterEventFailedGetUser        = "failed to retrieve letter recipient"
+	LetterEventFailedGet            = "failed to retrieve letter"
+	LetterEventFailedSendOpen       = "failed to send opened letter"
+	LetterEventFailedCreateReaction = "failed to add reaction to opened letter"
+	LetterEventFailedDelete         = "failed to delete letter"
+	LetterEventFailedSendDelete     = "failed to send letter deletion message"
+	LetterEventFailedParseID        = "failed to convert the ID to the format"
+	LetterEventFailedAcknowledge    = "failed to acknowledge letter interaction"
+	LetterEventFailedRespond        = "failed to respond to letter interaction"
+
 	ResponderFailedResponseCause    = "failed to build responder cause"
 	ResponderNilMessageContext      = "cannot send interaction message context response: context is nil"
 	ResponderFailedSendMessageReply = "failed to send message reply"
