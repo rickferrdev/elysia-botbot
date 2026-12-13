@@ -7,7 +7,64 @@ import (
 
 	"github.com/discord-go/discord.go/messages"
 	"github.com/rickferrdev/elysia-botbot/internal/core/domain"
+	"github.com/rickferrdev/elysia-botbot/internal/inbound/texts"
 )
+
+func EmbedLetterDelete(thumbnail string) messages.Embed {
+	return messages.NewEmbedBuilder().
+		SetDescription(texts.LetterEmbedDeleteDescription).
+		SetThumbnail(thumbnail).
+		SetTimestampNow().
+		SetColor(0xB4E4D6).
+		Build()
+}
+
+func EmbedLetterView(thumbnail string, message string) messages.Embed {
+	return messages.NewEmbedBuilder().
+		SetTitle(texts.LetterEmbedViewTitle).
+		SetDescription(message).
+		SetThumbnail(thumbnail).
+		SetTimestampNow().
+		SetColor(0xB4E4D6).
+		Build()
+}
+
+func EmbedLetterPublic(thumbnail string, destination, author, message string) messages.Embed {
+	return messages.NewEmbedBuilder().
+		SetTitle(texts.LetterEmbedPublicTitle).
+		SetDescription(texts.LetterEmbedPublicDescription).
+		AddField(texts.LetterEmbedToField, fmt.Sprintf("<@%v>", destination), true).
+		AddField(texts.LetterEmbedFromField, fmt.Sprintf("<@%v>", author), true).
+		AddField(texts.LetterEmbedContentField, message, false).
+		SetThumbnail(thumbnail).
+		SetColor(0xB4E4D6).
+		SetFooter(texts.LetterEmbedReportFooter, "").
+		SetTimestampNow().
+		Build()
+}
+
+func EmbedLetterDM(thumbnail string, guild string) messages.Embed {
+	return messages.NewEmbedBuilder().
+		SetTitle(texts.LetterEmbedDMTitle).
+		SetDescription(fmt.Sprintf(texts.LetterEmbedDMDescription, guild)).
+		SetColor(0xB4E4D6).
+		SetThumbnail(thumbnail).
+		SetFooter(texts.LetterEmbedDMFooter, "").
+		SetTimestampNow().
+		Build()
+}
+
+func EmbedLetterPrivate(thumbnail string, destination, message string) messages.Embed {
+	return messages.NewEmbedBuilder().
+		SetTitle(texts.LetterEmbedPrivateTitle).
+		SetDescription(texts.LetterEmbedPrivateDescription).
+		AddField(texts.LetterEmbedToField, fmt.Sprintf("<@%v>", destination), true).
+		SetThumbnail(thumbnail).
+		SetColor(0xB4E4D6).
+		SetFooter(texts.LetterEmbedReportFooter, "").
+		SetTimestampNow().
+		Build()
+}
 
 func EmbedPurchaseShop(thumbnail string, quantity int, cost int, balance int) messages.Embed {
 	embed := messages.NewEmbedBuilder().

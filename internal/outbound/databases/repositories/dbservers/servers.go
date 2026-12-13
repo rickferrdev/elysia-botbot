@@ -102,7 +102,7 @@ func (schema *SchemaConfig) NewDomainConfig() *domain.Config {
 //go:generate go run go.uber.org/mock/mockgen -source=servers.go -destination=mocks/mock_servers.go -package=mock_servers
 type (
 	Database struct {
-		sqlite *sqliteclient.SqliteClient
+		sqlite *sqliteclient.SQLiteClient
 	}
 
 	Interface interface {
@@ -113,7 +113,7 @@ type (
 	FxArgs struct {
 		fx.In
 
-		SqliteClient *sqliteclient.SqliteClient
+		SqliteClient *sqliteclient.SQLiteClient
 	}
 )
 

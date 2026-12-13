@@ -103,13 +103,13 @@ func (schema *SchemaTemplateContent) NewDomainTemplateContent() domain.TemplateC
 //go:generate mockgen -source=templates.go -destination=mocks/mock_templates.go -package=mock_templates
 type (
 	Database struct {
-		sqlite *sqliteclient.SqliteClient
+		sqlite *sqliteclient.SQLiteClient
 	}
 
 	FxArgs struct {
 		fx.In
 
-		SqliteClient *sqliteclient.SqliteClient
+		SQLiteClient *sqliteclient.SQLiteClient
 	}
 )
 
@@ -123,7 +123,7 @@ type Interface interface {
 
 func New(args FxArgs) (*Database, error) {
 	database := Database{
-		sqlite: args.SqliteClient,
+		sqlite: args.SQLiteClient,
 	}
 
 	models := []any{
@@ -132,7 +132,7 @@ func New(args FxArgs) (*Database, error) {
 	}
 
 	for _, model := range models {
-		_, err := args.SqliteClient.DB.NewCreateTable().
+		_, err := args.SQLiteClient.DB.NewCreateTable().
 			Model(model).
 			IfNotExists().
 			Exec(context.Background())

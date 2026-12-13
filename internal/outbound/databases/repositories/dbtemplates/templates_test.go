@@ -38,7 +38,7 @@ func (test *test) SetupTest() {
 	test.NoError(err)
 
 	storage, err := New(FxArgs{
-		SqliteClient: &sqliteclient.SqliteClient{
+		SQLiteClient: &sqliteclient.SQLiteClient{
 			DB: test.database,
 		},
 	})

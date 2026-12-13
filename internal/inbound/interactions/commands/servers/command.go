@@ -13,6 +13,7 @@ import (
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/responder"
 	"github.com/rickferrdev/elysia-botbot/internal/core/services/servers"
 	"github.com/rickferrdev/elysia-botbot/internal/inbound/interactions/resembeds"
+	"github.com/rickferrdev/elysia-botbot/internal/inbound/texts"
 	"github.com/rickferrdev/elysia-botbot/internal/infra/discordclient"
 	"go.uber.org/fx"
 )
@@ -44,8 +45,8 @@ func New(args FxArgs) *Command {
 	}
 
 	args.DiscordClient.Router.Command(
-		"server",
-		"Configurações úteis para o servidor.",
+		texts.CommandServerName,
+		texts.CommandServerDescription,
 		server.execute,
 	).
 		Use(bot.RequirePermissions(
@@ -72,18 +73,18 @@ func (cmd *Command) ServerSetup(ctx *bot.InteractionContext, router *bot.Router)
 		ctx,
 		[]components.SelectOption{
 			components.NewSelectOptionBuilder().
-				SetLabel("Obter configurações").
+				SetLabel(texts.CommandServerSelectObtainLabel).
 				SetValue("obtain").
-				SetDescription("Consultar as configurações atuais do servidor").
+				SetDescription(texts.CommandServerSelectObtainDescription).
 				Build(),
 			components.NewSelectOptionBuilder().
-				SetLabel("Criar/Atualizar configurações").
+				SetLabel(texts.CommandServerSelectCreateLabel).
 				SetValue("create").
-				SetDescription("Criar ou atualizar as configurações do servidor").
+				SetDescription(texts.CommandServerSelectCreateDescription).
 				Build(),
 		}, components.NewStringSelectMenuBuilder().
 			SetCustomID(menuID).
-			SetPlaceholder("Selecione uma opção.").
+			SetPlaceholder(texts.CommandServerSelectOptionPlaceholder).
 			SetMinValues(1).
 			SetMaxValues(1).
 			Build(),
@@ -138,13 +139,13 @@ func (cmd *Command) Create(ctx *bot.InteractionContext) {
 	interaction, err := cmd.flow.AwaitSimpleTextModal(ctx,
 		components.NewTextInputBuilder().
 			SetCustomID(inputID).
-			SetLabel("Digite um prefixo para o bot").
+			SetLabel(texts.CommandServerInputCreateLabel).
 			SetStyle(components.TextInputStyleShort).
-			SetPlaceholder("e!").
+			SetPlaceholder(texts.CommandServerInputCreatePlaceholder).
 			SetRequired(true).
 			SetMaxLength(5).
 			Build(),
-		components.NewModalBuilder().SetCustomID(modalID).SetTitle("Adicionar/Atualizar as configurações").Build(),
+		components.NewModalBuilder().SetCustomID(modalID).SetTitle(texts.CommandServerModalCreateTitle).Build(),
 	)
 	if err != nil {
 		cmd.responder.Sender(ctx, responder.WithInternal, err)

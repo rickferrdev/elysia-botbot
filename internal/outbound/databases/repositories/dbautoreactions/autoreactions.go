@@ -50,13 +50,13 @@ func (schema *SchemaAutoReactions) NewDomainAutoReactions() *domain.AutoReaction
 //go:generate mockgen -source=autoreactions.go -destination=mocks/mock_autoreactions.go -package=mock_autoreactions
 type (
 	Database struct {
-		sqlite *sqliteclient.SqliteClient
+		sqlite *sqliteclient.SQLiteClient
 	}
 
 	FxArgs struct {
 		fx.In
 
-		SqliteClient *sqliteclient.SqliteClient
+		SqliteClient *sqliteclient.SQLiteClient
 	}
 )
 

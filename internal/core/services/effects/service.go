@@ -2,7 +2,7 @@ package effects
 
 import (
 	"context"
-	_ "embed"
+	"embed"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -13,6 +13,7 @@ import (
 	"github.com/rickferrdev/elysia-botbot/internal/config/env"
 	"github.com/rickferrdev/elysia-botbot/internal/core"
 	"github.com/rickferrdev/elysia-botbot/internal/core/domain"
+	"github.com/rickferrdev/elysia-botbot/internal/infra/logger"
 	"github.com/rickferrdev/elysia-botbot/internal/outbound/databases/repoerrors"
 	"github.com/rickferrdev/elysia-botbot/internal/outbound/databases/repositories/dbeffects"
 	"github.com/rickferrdev/elysia-botbot/internal/platform/cache"
@@ -21,9 +22,6 @@ import (
 )
 
 var Provide = fx.Provide(fx.Annotate(New, fx.As(new(Interface))))
-
-//go:embed prompts/rewrite.pt-BR.txt
-var prompt string
 
 const (
 	Temperature     = 1.0
@@ -59,7 +57,7 @@ type (
 )
 
 type Interface interface {
-	Generate(ctx context.Context, content string) (string, error)
+	Generate(ctx context.Context, content string, effect domain.EffectType) (string, error)
 
 	ObtainAll(ctx context.Context, guildID string) (*[]domain.Effect, error)
 	ObtainOne(ctx context.Context, guildID, userID string) (*domain.Effect, error)
@@ -82,6 +80,9 @@ func New(args FxArgs) *Service {
 }
 
 const effectCacheTTL = time.Minute * 10
+
+//go:embed prompts/*.pt-BR.txt
+var promptFiles embed.FS
 
 func (service *Service) getCacheKey(guildID, userID string) string {
 	return fmt.Sprintf("effect:%v:%v", guildID, userID)
@@ -118,7 +119,7 @@ func (service *Service) ObtainOne(ctx context.Context, guildID, userID string) (
 	)
 	if err != nil {
 		service.logger.Error(
-			"failed to cache user_id",
+			logger.EffectFailedCache,
 			slog.String("guild_id", guildID),
 			slog.String("user_id", userID),
 			slog.Any("error", err),
@@ -154,7 +155,7 @@ func (service *Service) ObtainAll(ctx context.Context, guildID string) (*[]domai
 	)
 	if err != nil {
 		service.logger.Error(
-			"failed to cache auto-reactions",
+			logger.EffectFailedCacheAll,
 			slog.String("guild_id", guildID),
 			slog.Any("error", err),
 		)
@@ -178,7 +179,7 @@ func (service *Service) CreateOne(ctx context.Context, effect domain.Effect) (*d
 	)
 	if err != nil {
 		service.logger.Error(
-			"failed to invalidate effect cache",
+			logger.EffectFailedInvalidateCache,
 			slog.String("operation", "create"),
 			slog.String("guild_id", data.GuildID),
 			slog.String("user_id", data.UserID),
@@ -205,7 +206,7 @@ func (service *Service) UpdateOne(ctx context.Context, effect domain.Effect) (*d
 	)
 	if err != nil {
 		service.logger.Error(
-			"failed to invalidate effect cache",
+			logger.EffectFailedInvalidateCache,
 			slog.String("operation", "update"),
 			slog.String("guild_id", effect.GuildID),
 			slog.String("user_id", effect.UserID),
@@ -231,8 +232,8 @@ func (service *Service) DeleteOne(ctx context.Context, guildID, userID string) (
 	)
 	if err != nil {
 		service.logger.Error(
-			"failed to invalidate effect cache",
-			slog.String("operation", "update"),
+			logger.EffectFailedInvalidateCache,
+			slog.String("operation", "delete"),
 			slog.String("guild_id", guildID),
 			slog.String("user_id", userID),
 			slog.Any("error", err),
@@ -241,7 +242,11 @@ func (service *Service) DeleteOne(ctx context.Context, guildID, userID string) (
 	return data, nil
 }
 
-func (service *Service) Generate(ctx context.Context, content string) (string, error) {
+func (service *Service) Generate(ctx context.Context, content string, effect domain.EffectType) (string, error) {
+	prompt, err := service.CollectPrompt(effect)
+	if err != nil {
+		return "", fmt.Errorf("%w: %w", ErrGenerateOperationFailed, err)
+	}
 	data, err := service.genai.GenerateContent(ctx, content, genai.GenerateContentConfig{
 		SystemInstruction: prompt,
 		Temperature:       1.0,
@@ -259,4 +264,14 @@ func (service *Service) Generate(ctx context.Context, content string) (string, e
 	}
 
 	return data.Text, nil
+}
+
+func (service *Service) CollectPrompt(effect domain.EffectType) (string, error) {
+	path := fmt.Sprintf("prompts/%v.pt-BR.txt", effect)
+	content, err := promptFiles.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+
+	return string(content), nil
 }
